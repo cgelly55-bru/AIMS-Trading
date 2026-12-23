@@ -111,4 +111,5 @@ with tab_ai:
         "Phase 1 placeholder: export your candidate notes and paste them into your AI workspace "
         "for thesis critiques. Wire market-data APIs and Questrade MCP workflows only after "
         "backtesting and paper-trading checks pass."
+    )
     
