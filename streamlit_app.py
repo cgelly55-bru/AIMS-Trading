@@ -87,8 +87,78 @@ st.info(f"Implied Base Prob: {p_base}% | Probability-Weighted Expected Return: {
 st.divider()
 st.subheader("CSV Watchlist Screener (Ranked)")
 
-if CSV_PATH.exists():
-    df = pd.read_csv(CSV_PATH)
+    st.divider()
+    st.subheader("CSV Watchlist Screener (Ranked)")
+
+    fx_rate = get_usd_cad()
+    st.caption(f"Live USD/CAD FX (cached 15m): {fx_rate:.4f}")
+
+    uploaded = st.file_uploader(
+        "Upload a new watchlist CSV from Files/Safari (optional — overrides repo CSV for this session)",
+        type=["csv"],
+    )
+
+    df = None
+    if uploaded is not None:
+        df = pd.read_csv(uploaded)
+        st.success(f"Loaded uploaded file: {uploaded.name}")
+    elif CSV_PATH.exists():
+        df = pd.read_csv(CSV_PATH)
+    else:
+        st.caption("Add `data/watchlist_candidates.csv` or upload a CSV above.")
+
+    if df is not None:
+        num_cols = [
+            "fund_1_10",
+            "tech_1_10",
+            "cat_1_10",
+            "bull_pct",
+            "base_pct",
+            "bear_pct",
+            "p_bull",
+            "p_base",
+            "p_bear",
+        ]
+        for col in num_cols:
+            df[col] = pd.to_numeric(df[col], errors="coerce")
+        df = df.dropna(subset=["fund_1_10", "tech_1_10", "cat_1_10"])
+        df["score_100"] = (
+            (df["fund_1_10"] * 0.35 + df["tech_1_10"] * 0.35 + df["cat_1_10"] * 0.30) * 10
+        ).round(1)
+        df["ev_pct"] = (
+            df["bull_pct"] * df["p_bull"]
+            + df["base_pct"] * df["p_base"]
+            + df["bear_pct"] * df["p_bear"]
+        ).round(2)
+
+        ranked = df.sort_values(["score_100", "ev_pct"], ascending=False)
+        st.dataframe(
+            ranked[
+                [
+                    "ticker",
+                    "market",
+                    "horizon",
+                    "score_100",
+                    "ev_pct",
+                    "bear_pct",
+                    "catalyst",
+                ]
+            ],
+            use_container_width=True,
+            hide_index=True,
+        )
+
+        st.markdown("**Quick Live Price Lookup (CAD-converted if US)**")
+        pick = st.selectbox("Check live price for:", ranked["ticker"].tolist())
+        last_px = get_last_price(pick)
+        if last_px is not None:
+            mkt = ranked.loc[ranked["ticker"] == pick, "market"].iloc[0]
+            if mkt == "US":
+                st.metric(f"{pick} (USD → CAD)", f"${last_px:.2f} USD", f"≈ ${last_px * fx_rate:.2f} CAD")
+            else:
+                st.metric(f"{pick} (TSX)", f"${last_px:.2f} CAD")
+        else:
+            st.caption(f"No live quote returned for {pick} right now.")
         df = pd.read_csv(CSV_PATH)
     num_cols = [
         "fund_1_10",
