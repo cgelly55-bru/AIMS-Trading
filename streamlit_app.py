@@ -160,7 +160,7 @@ else:
         st.caption(f"No live quote returned for {pick} right now.")
         df = pd.read_csv(CSV_PATH)
    
-with tab_journal:
+    with tab_journal:
 st.subheader("Position Sizing Calculator")
     entry = st.number_input("Entry Price (CAD)", min_value=0.01, value=120.0, step=1.0)
     stop = st.number_input("Stop Loss (CAD)", min_value=0.01, value=111.0, step=1.0)
