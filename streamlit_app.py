@@ -1,8 +1,23 @@
+from pathlib import Path
 import pandas as pd
 import streamlit as st
-from pathlib import Path
-CSV_PATH = Path("data/watchlist_candidates.csv")
 import yfinance as yf
+
+st.set_page_config(
+    page_title="AIMS Trading v0.2",
+    page_icon="📈",
+    layout="wide",
+)
+
+CSV_PATH = Path("data/watchlist_candidates.csv")
+
+PORTFOLIO_CAD = 150_000.0
+DEFENSIVE_DD_PCT = 20.0
+MAX_DD_PCT = 25.0
+MAX_POSITION_CAD = 12_000.0
+RISK_MIN_CAD = 750.0
+RISK_MAX_CAD = 1_125.0
+
 
 @st.cache_data(ttl=900)
 def get_usd_cad():
@@ -12,6 +27,7 @@ def get_usd_cad():
     except Exception:
         return 1.40
 
+
 @st.cache_data(ttl=300)
 def get_last_price(symbol):
     try:
@@ -19,22 +35,11 @@ def get_last_price(symbol):
         return round(float(hist.iloc[-1]), 2) if not hist.empty else None
     except Exception:
         return None
-st.set_page_config(
-    page_title="AIMS Trading v0.1",
-    page_icon="📈",
-    layout="wide",
-)
 
-PORTFOLIO_CAD = 150_000.0
-DEFENSIVE_DD_PCT = 20.0
-MAX_DD_PCT = 25.0
-MAX_POSITION_CAD = 12_000.0
-RISK_MIN_CAD = 750.0
-RISK_MAX_CAD = 1_125.0
 
-st.title("AIMS — Investment Research & Risk Console (v0.1)")
+st.title("AIMS — Investment Research & Risk Console (v0.2)")
 st.caption(
-    "Simulated placeholder data only — not live market feeds or automated execution. "
+    "Live FX & price lookup via yfinance (cached) — not automated execution. "
     "CAD RRSP baseline: $150,000 | Defensive DD: 20% | Max DD: 25%."
 )
 
@@ -82,30 +87,30 @@ with tab_research:
     p_bull = st.slider("Bull Probability (%)", 0, 100, 25)
     p_bear = st.slider("Bear Probability (%)", 0, 100, 25)
     p_base = max(0, 100 - p_bull - p_bear)
-    ev = (bull * p_bull + base * p_base + bear * p_bear) / 100.
-st.info(f"Implied Base Prob: {p_base}% | Probability-Weighted Expected Return: {ev:.2f}%")
+    ev = (bull * p_bull + base * p_base + bear * p_bear) / 100.0
+    st.info(f"Implied Base Prob: {p_base}% | Probability-Weighted Expected Return: {ev:.2f}%")
 
-st.divider()
-st.subheader("CSV Watchlist Screener (Ranked)")
+    st.divider()
+    st.subheader("CSV Watchlist Screener (Ranked)")
 
-fx_rate = get_usd_cad()
-st.caption(f"Live USD/CAD FX (cached 15m): {fx_rate:.4f}")
+    fx_rate = get_usd_cad()
+    st.caption(f"Live USD/CAD FX (cached 15m): {fx_rate:.4f}")
 
-uploaded = st.file_uploader(
+    uploaded = st.file_uploader(
         "Upload a new watchlist CSV from Files/Safari (optional — overrides repo CSV for this session)",
         type=["csv"],
     )
 
-df = None
-if uploaded is not None:
+    df = None
+    if uploaded is not None:
         df = pd.read_csv(uploaded)
         st.success(f"Loaded uploaded file: {uploaded.name}")
-elif CSV_PATH.exists():
-    df = pd.read_csv(CSV_PATH)
-else:
-    st.caption("Add `data/watchlist_candidates.csv` or upload a CSV above.")
+    elif CSV_PATH.exists():
+        df = pd.read_csv(CSV_PATH)
+    else:
+        st.caption("Add `data/watchlist_candidates.csv` or upload a CSV above.")
 
-if df is not None:
+    if df is not None:
         num_cols = [
             "fund_1_10",
             "tech_1_10",
@@ -129,8 +134,8 @@ if df is not None:
             + df["bear_pct"] * df["p_bear"]
         ).round(2)
 
-ranked = df.sort_values(["score_100", "ev_pct"], ascending=False)
-st.dataframe(
+        ranked = df.sort_values(["score_100", "ev_pct"], ascending=False)
+        st.dataframe(
             ranked[
                 [
                     "ticker",
@@ -146,18 +151,22 @@ st.dataframe(
             hide_index=True,
         )
 
-    
-st.markdown("**Quick Live Price Lookup (CAD-converted if US)**")
-pick = st.selectbox("Check live price for:", ranked["ticker"].tolist())
-last_px = get_last_price(pick)
-if last_px is not None:
-    mkt = ranked.loc[ranked["ticker"] == pick, "market"].iloc[0]
-    if mkt == "US":
-        st.metric(f"{pick} (USD → CAD)", f"${last_px:.2f} USD", f"≈ ${last_px * fx_rate:.2f} CAD")
-    else:
-        st.metric(f"{pick} (TSX)", f"${last_px:.2f} CAD")
-else:
-    st.caption(f"No live quote returned for {pick} right now.")
+        st.markdown("**Quick Live Price Lookup (CAD-converted if US)**")
+        pick = st.selectbox("Check live price for:", ranked["ticker"].tolist())
+        last_px = get_last_price(pick)
+        if last_px is not None:
+            mkt = ranked.loc[ranked["ticker"] == pick, "market"].iloc[0]
+            if mkt == "US":
+                st.metric(
+                    f"{pick} (USD → CAD)",
+                    f"${last_px:.2f} USD",
+                    f"≈ ${last_px * fx_rate:.2f} CAD",
+                )
+            else:
+                st.metric(f"{pick} (TSX)", f"${last_px:.2f} CAD")
+        else:
+            st.caption(f"No live quote returned for {pick} right now.")
+
 with tab_journal:
     st.subheader("Position Sizing Calculator")
     entry = st.number_input("Entry Price (CAD)", min_value=0.01, value=120.0, step=1.0)
@@ -203,4 +212,3 @@ with tab_ai:
         "for thesis critiques. Wire market-data APIs and Questrade MCP workflows only after "
         "backtesting and paper-trading checks pass."
     )
-    
