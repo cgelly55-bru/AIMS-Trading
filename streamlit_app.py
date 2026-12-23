@@ -100,7 +100,7 @@ df = None
 if uploaded is not None:
         df = pd.read_csv(uploaded)
         st.success(f"Loaded uploaded file: {uploaded.name}")
-    elif CSV_PATH.exists():
+elif CSV_PATH.exists():
     df = pd.read_csv(CSV_PATH)
 else:
     st.caption("Add `data/watchlist_candidates.csv` or upload a CSV above.")
