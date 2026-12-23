@@ -1,0 +1,114 @@
+import pandas as pd
+import streamlit as st
+
+st.set_page_config(
+    page_title="AIMS Trading v0.1",
+    page_icon="📈",
+    layout="wide",
+)
+
+PORTFOLIO_CAD = 150_000.0
+DEFENSIVE_DD_PCT = 20.0
+MAX_DD_PCT = 25.0
+MAX_POSITION_CAD = 12_000.0
+RISK_MIN_CAD = 750.0
+RISK_MAX_CAD = 1_125.0
+
+st.title("AIMS — Investment Research & Risk Console (v0.1)")
+st.caption(
+    "Simulated placeholder data only — not live market feeds or automated execution. "
+    "CAD RRSP baseline: $150,000 | Defensive DD: 20% | Max DD: 25%."
+)
+
+tab_overview, tab_research, tab_journal, tab_risk, tab_ai = st.tabs(
+    [
+        "Portfolio Overview",
+        "Stock Research",
+        "Trade Journal",
+        "Risk Monitor",
+        "AI Research",
+    ]
+)
+
+with tab_overview:
+    c1, c2, c3, c4 = st.columns(4)
+    c1.metric("RRSP Baseline", f"${PORTFOLIO_CAD:,.0f} CAD")
+    c2.metric("Max Initial Position", f"${MAX_POSITION_CAD:,.0f} CAD")
+    c3.metric("Risk / Trade Band", f"${RISK_MIN_CAD:,.0f}–${RISK_MAX_CAD:,.0f}")
+    c4.metric("Drawdown Guardrails", f"{DEFENSIVE_DD_PCT:.0f}% / {MAX_DD_PCT:.0f}%")
+
+    allocations = pd.DataFrame(
+        [
+            {"Bucket": "Core Swing (2–8 wks)", "Target %": 35, "Horizon": "2–8 weeks"},
+            {"Bucket": "Aggressive Growth", "Target %": 45, "Horizon": "3–12 months"},
+            {"Bucket": "Tactical Cash / Dry Powder", "Target %": 20, "Horizon": "Flexible"},
+        ]
+    )
+    allocations["Target CAD"] = allocations["Target %"] / 100.0 * PORTFOLIO_CAD
+    st.dataframe(allocations, use_container_width=True, hide_index=True)
+
+with tab_research:
+    st.subheader("Candidate Scorecard (Simulated)")
+    ticker = st.text_input("Ticker", value="SHOP.TO")
+    horizon = st.selectbox("Primary Horizon", ["2–8 weeks (Swing)", "3–12 months (Growth)"])
+    s1, s2, s3 = st.columns(3)
+    fund = s1.slider("Fundamentals (1–10)", 1, 10, 7)
+    tech = s2.slider("Momentum / Technicals (1–10)", 1, 10, 7)
+    cat = s3.slider("Catalyst & Valuation (1–10)", 1, 10, 6)
+    score = round((fund * 0.35 + tech * 0.35 + cat * 0.30) * 10, 1)
+    st.write(f"**Composite Opportunity Score for {ticker} ({horizon}):** {score} / 100")
+
+    bull = st.number_input("Bull Case Return (%)", value=28.0, step=1.0)
+    base = st.number_input("Base Case Return (%)", value=11.0, step=1.0)
+    bear = st.number_input("Bear Case Return (%)", value=-14.0, step=1.0)
+    p_bull = st.slider("Bull Probability (%)", 0, 100, 25)
+    p_bear = st.slider("Bear Probability (%)", 0, 100, 25)
+    p_base = max(0, 100 - p_bull - p_bear)
+    ev = (bull * p_bull + base * p_base + bear * p_bear) / 100.0
+    st.info(f"Implied Base Prob: {p_base}% | Probability-Weighted Expected Return: {ev:.2f}%")
+
+with tab_journal:
+    st.subheader("Position Sizing Calculator")
+    entry = st.number_input("Entry Price (CAD)", min_value=0.01, value=120.0, step=1.0)
+    stop = st.number_input("Stop Loss (CAD)", min_value=0.01, value=111.0, step=1.0)
+    target_risk = st.slider(
+        "Risk Budget (CAD)",
+        min_value=int(RISK_MIN_CAD),
+        max_value=int(RISK_MAX_CAD),
+        value=950,
+        step=25,
+    )
+    if entry > stop:
+        risk_per_share = entry - stop
+        shares_by_risk = int(target_risk // risk_per_share)
+        shares_by_cap = int(MAX_POSITION_CAD // entry)
+        shares = min(shares_by_risk, shares_by_cap)
+        pos_value = shares * entry
+        actual_risk = shares * risk_per_share
+        st.success(
+            f"Recommended Shares: **{shares}** | Position Value: **${pos_value:,.2f} CAD** "
+            f"(capped at ${MAX_POSITION_CAD:,.0f}) | Dollar Risk: **${actual_risk:,.2f} CAD**"
+        )
+    else:
+        st.warning("Entry price must be above stop loss for a long setup.")
+
+with tab_risk:
+    st.subheader("Drawdown & Intervention Check")
+    peak = st.number_input("Peak RRSP Equity (CAD)", min_value=1.0, value=150_000.0, step=1_000.0)
+    current = st.number_input("Current RRSP Equity (CAD)", min_value=0.0, value=126_000.0, step=1_000.0)
+    dd_pct = ((peak - current) / peak) * 100.0
+    st.metric("Current Drawdown", f"{dd_pct:.2f}%")
+    if dd_pct >= MAX_DD_PCT:
+        st.error("Breached 25% maximum drawdown boundary — halt new risk and review.")
+    elif dd_pct >= DEFENSIVE_DD_PCT:
+        st.warning("Entered 20% defensive zone — trim beta and raise cash.")
+    else:
+        st.success("Within normal operating drawdown bounds.")
+
+with tab_ai:
+    st.subheader("AI Research Handoff")
+    st.write(
+        "Phase 1 placeholder: export your candidate notes and paste them into your AI workspace "
+        "for thesis critiques. Wire market-data APIs and Questrade MCP workflows only after "
+        "backtesting and paper-trading checks pass."
+    
