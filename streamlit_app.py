@@ -93,7 +93,7 @@ st.subheader("CSV Watchlist Screener (Ranked)")
 fx_rate = get_usd_cad()
 st.caption(f"Live USD/CAD FX (cached 15m): {fx_rate:.4f}")
 
-    uploaded = st.file_uploader(
+uploaded = st.file_uploader(
         "Upload a new watchlist CSV from Files/Safari (optional — overrides repo CSV for this session)",
         type=["csv"],
     )
@@ -132,7 +132,7 @@ st.caption(f"Live USD/CAD FX (cached 15m): {fx_rate:.4f}")
         ).round(2)
 
         ranked = df.sort_values(["score_100", "ev_pct"], ascending=False)
-        st.dataframe(
+    st.dataframe(
             ranked[
                 [
                     "ticker",
