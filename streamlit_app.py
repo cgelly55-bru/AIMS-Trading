@@ -73,6 +73,21 @@ st.subheader("CSV Watchlist Screener (Ranked)")
 
 if CSV_PATH.exists():
     df = pd.read_csv(CSV_PATH)
+        df = pd.read_csv(CSV_PATH)
+    num_cols = [
+        "fund_1_10",
+        "tech_1_10",
+        "cat_1_10",
+        "bull_pct",
+        "base_pct",
+        "bear_pct",
+        "p_bull",
+        "p_base",
+        "p_bear",
+    ]
+    for col in num_cols:
+        df[col] = pd.to_numeric(df[col], errors="coerce")
+    df = df.dropna(subset=["fund_1_10", "tech_1_10", "cat_1_10"])
     df["score_100"] = (
         (df["fund_1_10"] * 0.35 + df["tech_1_10"] * 0.35 + df["cat_1_10"] * 0.30) * 10
     ).round(1)
