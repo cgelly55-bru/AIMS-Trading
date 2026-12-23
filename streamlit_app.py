@@ -148,8 +148,8 @@ st.dataframe(
 
     
 st.markdown("**Quick Live Price Lookup (CAD-converted if US)**")
-    pick = st.selectbox("Check live price for:", ranked["ticker"].tolist())
-    last_px = get_last_price(pick)
+pick = st.selectbox("Check live price for:", ranked["ticker"].tolist())
+last_px = get_last_price(pick)
     if last_px is not None:
             mkt = ranked.loc[ranked["ticker"] == pick, "market"].iloc[0]
     if mkt == "US":
