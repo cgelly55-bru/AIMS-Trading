@@ -67,6 +67,9 @@ with tab_research:
     ev = (bull * p_bull + base * p_base + bear * p_bear) / 100.0
     st.info(f"Implied Base Prob: {p_base}% | Probability-Weighted Expected Return: {ev:.2f}%")
 
+from pathlib import Path
+CSV_PATH = Path("data/watchlist_candidates.csv")
+
 with tab_journal:
     st.subheader("Position Sizing Calculator")
     entry = st.number_input("Entry Price (CAD)", min_value=0.01, value=120.0, step=1.0)
