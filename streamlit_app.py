@@ -2,7 +2,23 @@ import pandas as pd
 import streamlit as st
 from pathlib import Path
 CSV_PATH = Path("data/watchlist_candidates.csv")
+import yfinance as yf
 
+@st.cache_data(ttl=900)
+def get_usd_cad():
+    try:
+        fx = yf.Ticker("USDCAD=X").history(period="5d")["Close"].dropna()
+        return float(fx.iloc[-1]) if not fx.empty else 1.40
+    except Exception:
+        return 1.40
+
+@st.cache_data(ttl=300)
+def get_last_price(symbol):
+    try:
+        hist = yf.Ticker(symbol).history(period="5d")["Close"].dropna()
+        return round(float(hist.iloc[-1]), 2) if not hist.empty else None
+    except Exception:
+        return None
 st.set_page_config(
     page_title="AIMS Trading v0.1",
     page_icon="📈",
