@@ -111,7 +111,10 @@ with tab_research:
         st.caption("Add `data/watchlist_candidates.csv` or upload a CSV above.")
 
     if df is not None:
-        num_cols = [
+        required_cols = [
+            "ticker",
+            "market",
+            "horizon",
             "fund_1_10",
             "tech_1_10",
             "cat_1_10",
@@ -121,51 +124,73 @@ with tab_research:
             "p_bull",
             "p_base",
             "p_bear",
+            "catalyst",
         ]
-        for col in num_cols:
-            df[col] = pd.to_numeric(df[col], errors="coerce")
-        df = df.dropna(subset=["fund_1_10", "tech_1_10", "cat_1_10"])
-        df["score_100"] = (
-            (df["fund_1_10"] * 0.35 + df["tech_1_10"] * 0.35 + df["cat_1_10"] * 0.30) * 10
-        ).round(1)
-        df["ev_pct"] = (
-            df["bull_pct"] * df["p_bull"]
-            + df["base_pct"] * df["p_base"]
-            + df["bear_pct"] * df["p_bear"]
-        ).round(2)
-
-        ranked = df.sort_values(["score_100", "ev_pct"], ascending=False)
-        st.dataframe(
-            ranked[
-                [
-                    "ticker",
-                    "market",
-                    "horizon",
-                    "score_100",
-                    "ev_pct",
-                    "bear_pct",
-                    "catalyst",
-                ]
-            ],
-            use_container_width=True,
-            hide_index=True,
-        )
-
-        st.markdown("**Quick Live Price Lookup (CAD-converted if US)**")
-        pick = st.selectbox("Check live price for:", ranked["ticker"].tolist())
-        last_px = get_last_price(pick)
-        if last_px is not None:
-            mkt = ranked.loc[ranked["ticker"] == pick, "market"].iloc[0]
-            if mkt == "US":
-                st.metric(
-                    f"{pick} (USD → CAD)",
-                    f"${last_px:.2f} USD",
-                    f"≈ ${last_px * fx_rate:.2f} CAD",
-                )
-            else:
-                st.metric(f"{pick} (TSX)", f"${last_px:.2f} CAD")
+        missing = [c for c in required_cols if c not in df.columns]
+        if missing:
+            st.error(f"CSV is missing required columns: {', '.join(missing)}")
         else:
-            st.caption(f"No live quote returned for {pick} right now.")
+            num_cols = [
+                "fund_1_10",
+                "tech_1_10",
+                "cat_1_10",
+                "bull_pct",
+                "base_pct",
+                "bear_pct",
+                "p_bull",
+                "p_base",
+                "p_bear",
+            ]
+            for col in num_cols:
+                df[col] = pd.to_numeric(df[col], errors="coerce")
+            df = df.dropna(subset=num_cols)
+
+            if df.empty:
+                st.warning("No valid numeric rows remained after cleaning the CSV.")
+            else:
+                df["score_100"] = (
+                    (df["fund_1_10"] * 0.35 + df["tech_1_10"] * 0.35 + df["cat_1_10"] * 0.30) * 10
+                ).round(1)
+                df["ev_pct"] = (
+                    df["bull_pct"] * df["p_bull"]
+                    + df["base_pct"] * df["p_base"]
+                    + df["bear_pct"] * df["p_bear"]
+                ).round(2)
+
+                ranked = df.sort_values(["score_100", "ev_pct"], ascending=False)
+                st.dataframe(
+                    ranked[
+                        [
+                            "ticker",
+                            "market",
+                            "horizon",
+                            "score_100",
+                            "ev_pct",
+                            "bear_pct",
+                            "catalyst",
+                        ]
+                    ],
+                    use_container_width=True,
+                    hide_index=True,
+                )
+
+                st.markdown("**Quick Live Price Lookup (CAD-converted if US)**")
+                tickers = ranked["ticker"].dropna().astype(str).tolist()
+                if tickers:
+                    pick = st.selectbox("Check live price for:", tickers)
+                    last_px = get_last_price(pick)
+                    if last_px is not None:
+                        mkt = str(ranked.loc[ranked["ticker"] == pick, "market"].iloc[0]).upper()
+                        if mkt == "US":
+                            st.metric(
+                                f"{pick} (USD → CAD)",
+                                f"${last_px:.2f} USD",
+                                f"≈ ${last_px * fx_rate:.2f} CAD",
+                            )
+                        else:
+                            st.metric(f"{pick} (TSX)", f"${last_px:.2f} CAD")
+                    else:
+                        st.caption(f"No live quote returned for {pick} right now.")
 
 with tab_journal:
     st.subheader("Position Sizing Calculator")
@@ -183,12 +208,17 @@ with tab_journal:
         shares_by_risk = int(target_risk // risk_per_share)
         shares_by_cap = int(MAX_POSITION_CAD // entry)
         shares = min(shares_by_risk, shares_by_cap)
-        pos_value = shares * entry
-        actual_risk = shares * risk_per_share
-        st.success(
-            f"Recommended Shares: **{shares}** | Position Value: **${pos_value:,.2f} CAD** "
-            f"(capped at ${MAX_POSITION_CAD:,.0f}) | Dollar Risk: **${actual_risk:,.2f} CAD**"
-        )
+        if shares <= 0:
+            st.warning(
+                "Stop is too wide for this risk budget or entry exceeds position cap — 0 shares recommended."
+            )
+        else:
+            pos_value = shares * entry
+            actual_risk = shares * risk_per_share
+            st.success(
+                f"Recommended Shares: **{shares}** | Position Value: **${pos_value:,.2f} CAD** "
+                f"(capped at ${MAX_POSITION_CAD:,.0f}) | Dollar Risk: **${actual_risk:,.2f} CAD**"
+            )
     else:
         st.warning("Entry price must be above stop loss for a long setup.")
 
@@ -202,6 +232,8 @@ with tab_risk:
         st.error("Breached 25% maximum drawdown boundary — halt new risk and review.")
     elif dd_pct >= DEFENSIVE_DD_PCT:
         st.warning("Entered 20% defensive zone — trim beta and raise cash.")
+    elif dd_pct < 0:
+        st.success("Equity is above peak — new high-water mark.")
     else:
         st.success("Within normal operating drawdown bounds.")
 
