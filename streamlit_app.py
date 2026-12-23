@@ -158,7 +158,6 @@ if last_px is not None:
             st.metric(f"{pick} (TSX)", f"${last_px:.2f} CAD")
 else:
         st.caption(f"No live quote returned for {pick} right now.")
-        df = pd.read_csv(CSV_PATH)
    
 with tab_journal:
 st.subheader("Position Sizing Calculator")
