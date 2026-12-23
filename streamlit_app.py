@@ -153,10 +153,10 @@ last_px = get_last_price(pick)
 if last_px is not None:
     mkt = ranked.loc[ranked["ticker"] == pick, "market"].iloc[0]
 if mkt == "US":
-            st.metric(f"{pick} (USD → CAD)", f"${last_px:.2f} USD", f"≈ ${last_px * fx_rate:.2f} CAD")
-        else:
-            st.metric(f"{pick} (TSX)", f"${last_px:.2f} CAD")
-else:
+        st.metric(f"{pick} (USD → CAD)", f"${last_px:.2f} USD", f"≈ ${last_px * fx_rate:.2f} CAD")
+    else:
+        st.metric(f"{pick} (TSX)", f"${last_px:.2f} CAD")
+    else:
         st.caption(f"No live quote returned for {pick} right now.")
 with tab_journal:
 st.subheader("Position Sizing Calculator")
