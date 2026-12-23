@@ -129,8 +129,8 @@ if df is not None:
             + df["bear_pct"] * df["p_bear"]
         ).round(2)
 
-    ranked = df.sort_values(["score_100", "ev_pct"], ascending=False)
-    st.dataframe(
+ranked = df.sort_values(["score_100", "ev_pct"], ascending=False)
+st.dataframe(
             ranked[
                 [
                     "ticker",
