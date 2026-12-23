@@ -66,6 +66,38 @@ with tab_research:
     p_base = max(0, 100 - p_bull - p_bear)
     ev = (bull * p_bull + base * p_base + bear * p_bear) / 100.0
     st.info(f"Implied Base Prob: {p_base}% | Probability-Weighted Expected Return: {ev:.2f}%")
+st.divider()
+st.subheader("CSV Watchlist Screener (Ranked)")
+
+if CSV_PATH.exists():
+    df = pd.read_csv(CSV_PATH)
+    df["score_100"] = (
+        (df["fund_1_10"] * 0.35 + df["tech_1_10"] * 0.35 + df["cat_1_10"] * 0.30) * 10
+    ).round(1)
+    df["ev_pct"] = (
+        df["bull_pct"] * df["p_bull"]
+        + df["base_pct"] * df["p_base"]
+        + df["bear_pct"] * df["p_bear"]
+    ).round(2)
+
+    ranked = df.sort_values(["score_100", "ev_pct"], ascending=False)
+    st.dataframe(
+        ranked[
+            [
+                "ticker",
+                "market",
+                "horizon",
+                "score_100",
+                "ev_pct",
+                "bear_pct",
+                "catalyst",
+            ]
+        ],
+        use_container_width=True,
+        hide_index=True,
+    )
+else:
+    st.caption("Add `data/watchlist_candidates.csv` to populate the ranked screener.")
 
 from pathlib import Path
 CSV_PATH = Path("data/watchlist_candidates.csv")
