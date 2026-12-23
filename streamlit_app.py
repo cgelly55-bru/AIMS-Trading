@@ -100,10 +100,10 @@ df = None
 if uploaded is not None:
         df = pd.read_csv(uploaded)
         st.success(f"Loaded uploaded file: {uploaded.name}")
-        elif CSV_PATH.exists():
-        df = pd.read_csv(CSV_PATH)
-    else:
-        st.caption("Add `data/watchlist_candidates.csv` or upload a CSV above.")
+    elif CSV_PATH.exists():
+    df = pd.read_csv(CSV_PATH)
+else:
+    st.caption("Add `data/watchlist_candidates.csv` or upload a CSV above.")
 
 if df is not None:
         num_cols = [
@@ -129,7 +129,7 @@ if df is not None:
             + df["bear_pct"] * df["p_bear"]
         ).round(2)
 
-        ranked = df.sort_values(["score_100", "ev_pct"], ascending=False)
+    ranked = df.sort_values(["score_100", "ev_pct"], ascending=False)
     st.dataframe(
             ranked[
                 [
