@@ -158,7 +158,6 @@ if last_px is not None:
             st.metric(f"{pick} (TSX)", f"${last_px:.2f} CAD")
 else:
         st.caption(f"No live quote returned for {pick} right now.")
-   
 with tab_journal:
 st.subheader("Position Sizing Calculator")
     entry = st.number_input("Entry Price (CAD)", min_value=0.01, value=120.0, step=1.0)
