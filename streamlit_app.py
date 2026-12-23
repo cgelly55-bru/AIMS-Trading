@@ -159,7 +159,7 @@ if last_px is not None:
 else:
     st.caption(f"No live quote returned for {pick} right now.")
 with tab_journal:
-st.subheader("Position Sizing Calculator")
+    st.subheader("Position Sizing Calculator")
     entry = st.number_input("Entry Price (CAD)", min_value=0.01, value=120.0, step=1.0)
     stop = st.number_input("Stop Loss (CAD)", min_value=0.01, value=111.0, step=1.0)
     target_risk = st.slider(
