@@ -87,11 +87,11 @@ st.info(f"Implied Base Prob: {p_base}% | Probability-Weighted Expected Return: {
 st.divider()
 st.subheader("CSV Watchlist Screener (Ranked)")
 
-    st.divider()
-    st.subheader("CSV Watchlist Screener (Ranked)")
+st.divider()
+st.subheader("CSV Watchlist Screener (Ranked)")
 
     fx_rate = get_usd_cad()
-    st.caption(f"Live USD/CAD FX (cached 15m): {fx_rate:.4f}")
+st.caption(f"Live USD/CAD FX (cached 15m): {fx_rate:.4f}")
 
     uploaded = st.file_uploader(
         "Upload a new watchlist CSV from Files/Safari (optional — overrides repo CSV for this session)",
