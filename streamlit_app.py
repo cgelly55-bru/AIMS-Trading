@@ -1,5 +1,7 @@
 import pandas as pd
 import streamlit as st
+from pathlib import Path
+CSV_PATH = Path("data/watchlist_candidates.csv")
 
 st.set_page_config(
     page_title="AIMS Trading v0.1",
@@ -98,9 +100,6 @@ if CSV_PATH.exists():
     )
 else:
     st.caption("Add `data/watchlist_candidates.csv` to populate the ranked screener.")
-
-from pathlib import Path
-CSV_PATH = Path("data/watchlist_candidates.csv")
 
 with tab_journal:
     st.subheader("Position Sizing Calculator")
