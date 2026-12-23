@@ -98,8 +98,8 @@ uploaded = st.file_uploader(
         type=["csv"],
     )
 
-    df = None
-    if uploaded is not None:
+df = None
+if uploaded is not None:
         df = pd.read_csv(uploaded)
         st.success(f"Loaded uploaded file: {uploaded.name}")
     elif CSV_PATH.exists():
@@ -107,7 +107,7 @@ uploaded = st.file_uploader(
     else:
         st.caption("Add `data/watchlist_candidates.csv` or upload a CSV above.")
 
-    if df is not None:
+if df is not None:
         num_cols = [
             "fund_1_10",
             "tech_1_10",
