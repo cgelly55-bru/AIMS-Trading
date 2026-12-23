@@ -66,8 +66,8 @@ with tab_research:
     p_bull = st.slider("Bull Probability (%)", 0, 100, 25)
     p_bear = st.slider("Bear Probability (%)", 0, 100, 25)
     p_base = max(0, 100 - p_bull - p_bear)
-    ev = (bull * p_bull + base * p_base + bear * p_bear) / 100.0
-    st.info(f"Implied Base Prob: {p_base}% | Probability-Weighted Expected Return: {ev:.2f}%")
+    ev = (bull * p_bull + base * p_base + bear * p_bear) / 100.
+st.info(f"Implied Base Prob: {p_base}% | Probability-Weighted Expected Return: {ev:.2f}%")
 st.divider()
 st.subheader("CSV Watchlist Screener (Ranked)")
 
