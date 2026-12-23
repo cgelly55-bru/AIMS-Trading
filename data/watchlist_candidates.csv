@@ -2,7 +2,6 @@ ticker,market,horizon,fund_1_10,tech_1_10,cat_1_10,bull_pct,base_pct,bear_pct,p_
 SHOP.TO,TSX,3-12m,8,7,7,32,12,-15,0.25,0.50,0.25,Merchant GMV & AI tooling update
 IREN,US,2-8w,7,8,8,40,14,-22,0.30,0.45,0.25,AI data center capacity milestone
 ENB.TO,TSX,3-12m,7,6,6,14,7,-9,0.20,0.60,0.20,Rate path & regulated cash flow
-ticker,market,horizon,fund_1_10,tech_1_10,cat_1_10,bull_pct,base_pct,bear_pct,p_bull,p_base,p_bear,catalyst
 MU,US,2-8w,7,7,7,28,11,-16,0.25,0.50,0.25,Memory cycle & HBM demand
 AMD,US,3-12m,7,7,7,30,12,-16,0.25,0.50,0.25,Data center GPU ramp
 BE,US,2-8w,6,7,7,35,12,-22,0.25,0.45,0.30,Fuel cell & power orders
